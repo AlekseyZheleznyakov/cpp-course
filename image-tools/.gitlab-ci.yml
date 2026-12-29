@@ -1,0 +1,22 @@
+image: cr.ct.itmo.ru/nvedernikov-courses/cpp-2026-4749/ci/yuv-to-bmp-container
+
+stages:
+  - test
+
+gcc:
+  stage: test
+  script:
+    - make clean
+    - make CXX=g++
+    - make CXX=g++ full-check
+  only:
+    - merge_requests
+
+clang:
+  stage: test
+  script:
+    - make clean
+    - make CXX=clang++
+    - make CXX=clang++ full-check
+  only:
+    - merge_requests

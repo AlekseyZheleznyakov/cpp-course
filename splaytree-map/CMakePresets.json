@@ -1,0 +1,67 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 20,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "dev",
+      "displayName": "Developer Debug build",
+      "binaryDir": "${sourceDir}/build-dev",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "ci",
+      "displayName": "Strict CI build",
+      "binaryDir": "${sourceDir}/build-ci",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "SPLAY_MAP_ENABLE_WERROR": "ON",
+        "SPLAY_MAP_PERFORMANCE_TIMEOUT": "8"
+      }
+    },
+    {
+      "name": "asan",
+      "displayName": "Address/UB sanitizer build",
+      "binaryDir": "${sourceDir}/build-asan",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "SPLAY_MAP_ENABLE_WERROR": "ON",
+        "SPLAY_MAP_ENABLE_SANITIZERS": "ON",
+        "SPLAY_MAP_SANITIZER_KIND": "address,undefined"
+      }
+    },
+    {
+      "name": "memcheck",
+      "displayName": "Valgrind memcheck build",
+      "binaryDir": "${sourceDir}/build-memcheck",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "SPLAY_MAP_ENABLE_WERROR": "ON",
+        "SPLAY_MAP_REQUIRE_VALGRIND": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "dev",
+      "configurePreset": "dev"
+    },
+    {
+      "name": "ci",
+      "configurePreset": "ci"
+    },
+    {
+      "name": "asan",
+      "configurePreset": "asan"
+    },
+    {
+      "name": "memcheck",
+      "configurePreset": "memcheck"
+    }
+  ]
+}

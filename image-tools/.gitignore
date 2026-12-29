@@ -1,0 +1,42 @@
+# =========================
+# Build artifacts
+# =========================
+*.o
+*.obj
+*.exe
+*.out
+*.dll
+*.so
+*.dylib
+*.a
+*.lib
+build
+
+# Executables (common names)
+yuv_to_bmp
+hw3
+
+# =========================
+# Test outputs
+# =========================
+*.bmp
+*.yuv
+!/samples/input.yuv
+!/samples/input2.yuv
+
+# =========================
+# IDE / Editors
+# =========================
+.vscode/
+.idea/
+*.code-workspace
+
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+
+# =========================
+# OS-specific junk
+# =========================
+.DS_Store
+Thumbs.db

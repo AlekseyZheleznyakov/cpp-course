@@ -1,0 +1,77 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+stages:
+  - simaple-tests
+  - hard-tests
+
+default:
+  timeout: 10m
+  interruptible: true
+
+.run_template:
+  image: 'cr.ct.itmo.ru/nvedernikov-courses/cpp-2026-4749/ci/ubuntu:${IMAGE}'
+  script:
+    - |
+      echo "=== CONFIGURE (${BUILD_TYPE}) ==="
+      cmake -S . -B build-${BUILD_TYPE} \
+        -DCMAKE_BUILD_TYPE=${BUILD_TYPE} \
+        -DSPLAY_MAP_ENABLE_WERROR="ON" \
+        -DSPLAY_MAP_ENABLE_SANITIZERS=${RUN_SANITIZERS}
+
+    - |
+      echo "=== BUILD ==="
+      cmake --build build-${BUILD_TYPE} --parallel
+
+    - |
+      echo "=== TEST (no performance) ==="
+      ctest --test-dir build-${BUILD_TYPE} --output-on-failure -LE performance
+
+
+    - |
+      if [ "${RUN_PERFORMANCE}" = "ON" ]; then
+        echo "=== PERFORMANCE ==="
+        ctest --test-dir build-${BUILD_TYPE} --output-on-failure -L performance
+      fi
+
+    - |
+      if [[ "$BUILD_TYPE" == "RelWithDebInfo" ]]; then
+        echo "=== VALGRIND ==="
+        cmake --build build-${BUILD_TYPE} --target memcheck
+      fi
+
+
+Simple test:
+  extends: .run_template
+  stage: simaple-tests
+  parallel:
+    matrix:
+      - IMAGE: [gcc-15, clang-22]
+        BUILD_TYPE: Debug
+
+Full test:
+  extends: .run_template
+  stage: hard-tests
+  parallel:
+    matrix:
+      - IMAGE: [gcc-15, clang-22]
+        BUILD_TYPE: Release
+        RUN_PERFORMANCE: "ON"
+        RUN_SANITIZERS: "OFF"
+      - IMAGE: [gcc-15, clang-22]
+        BUILD_TYPE: Debug
+        RUN_PERFORMANCE: "ON"
+        RUN_SANITIZERS: "ON"
+      - IMAGE: [gcc-15, clang-22]
+        BUILD_TYPE: RelWithDebInfo # here vilegrind also
+        RUN_PERFORMANCE: "ON"
+        RUN_SANITIZERS: "OFF"
+
+
+Format checks:
+  stage: simaple-tests
+  image: cr.ct.itmo.ru/nvedernikov-courses/cpp-2026-4749/ci/ubuntu:clang-22
+  script:
+    - check-line-breaks.sh
+    - check-clang-format.sh
